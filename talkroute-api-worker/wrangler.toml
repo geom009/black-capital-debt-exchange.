@@ -1,0 +1,6 @@
+name = "black-capital-talkroute-api"
+main = "src/index.js"
+compatibility_date = "2026-12-09"
+
+[vars]
+# No credentials belong in this file. Add all credentials with: npx wrangler secret put SECRET_NAME

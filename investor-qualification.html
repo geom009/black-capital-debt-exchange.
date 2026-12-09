@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Investor Qualification | Black Capital Debt Exchange</title><meta name="description" content="Apply to become a qualified investor with Black Capital Debt Exchange."><style>
+:root{--navy:#10243a;--gold:#c69a50;--ink:#1e2937;--muted:#5d6b7a;--paper:#f5f7fa;--line:#dce3eb}*{box-sizing:border-box}body{margin:0;background:var(--paper);font:16px/1.6 Arial,sans-serif;color:var(--ink)}.wrap{width:min(900px,92%);margin:auto}.top,footer{background:var(--navy);color:#e2eaf1;padding:12px 4%;font-size:13px}.nav{display:flex;justify-content:space-between;padding:20px 0}.nav a{color:var(--navy)}.hero{background:linear-gradient(135deg,var(--navy),#1c4568);color:white;padding:34px;border-radius:10px;margin:24px 0}.hero p{color:#e2eaf1}.panel{background:white;padding:clamp(20px,4vw,36px);border:1px solid var(--line);border-radius:10px;margin-bottom:50px}.field{margin:0 0 20px}.field label{display:block;font-weight:700;margin-bottom:7px}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #c8d2de;border-radius:5px;font:inherit}.field textarea{min-height:120px}.field small{display:block;color:var(--muted);margin-top:5px}.field input[type=checkbox]{width:auto}.error{color:#a32121;font-size:13px}.btn{background:var(--gold);color:#16283a;border:0;border-radius:5px;padding:12px 18px;font-weight:bold;cursor:pointer}.status{padding:18px 0;color:var(--muted)}.success{padding:20px;background:#f1faf3;border:1px solid #b8d9c1;border-radius:8px}
+</style></head><body><div class="top">BLACK CAPITAL DEBT EXCHANGE · INVESTOR RELATIONS</div><div class="wrap"><div class="nav"><strong>BLACK CAPITAL <span style="color:var(--gold)">DEBT EXCHANGE</span></strong><a href="/">Back to Home</a></div><section class="hero"><h1>Investor Qualification</h1><p>Share your investment capacity, preferred debt assets and acquisition criteria. Applications are reviewed before confidential opportunities are considered.</p></section><section class="panel"><div id="status" class="status">Loading application…</div><form id="application" hidden novalidate></form></section></div><footer>Black Capital Debt Exchange · Investor qualification is subject to review and verification.</footer>
+<script type="module">
+import {createFormStore,FORM_ERROR} from "/js/wix/form-store.js";
+const store=createFormStore({formId:"09523d6b-6ee6-4d16-8e38-ba6bc60672b7"}),el=document.getElementById("application"),status=document.getElementById("status");
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function draw(s){
+ if(s.outcome){el.hidden=true;status.hidden=false;status.className="success";status.textContent=s.outcome.message||"Thank you. Your application has been received.";return}
+ if(s.errors[FORM_ERROR]&&!s.form){el.hidden=true;status.hidden=false;status.textContent=s.errors[FORM_ERROR];return}
+ if(!s.form){status.hidden=false;status.textContent="Loading application…";return}
+ if(s.closed){el.hidden=true;status.hidden=false;status.textContent=s.form.disabledMessage||"This application is closed.";return}
+ status.hidden=true;el.hidden=false;
+ const fields=s.form.fields;
+ el.innerHTML=fields.map(f=>{
+  const v=s.values[f.target],err=s.errors[f.target],id=esc(f.target),mark=f.required?" *":"";
+  let c="";
+  if(f.control==="textarea")c='<textarea name="'+id+'">'+esc(v||"")+'</textarea>';
+  else if(f.control==="select")c='<select name="'+id+'"><option value="">Select…</option>'+f.choices.map(o=>'<option value="'+esc(o.value)+'" '+(v===o.value?"selected":"")+'>'+esc(o.label)+'</option>').join("")+'</select>';
+  else if(f.control==="checkbox")c='<input type="checkbox" name="'+id+'" '+(v===true?"checked":"")+'><span>'+esc(f.label)+mark+'</span>';
+  else if(f.control==="checkboxGroup"||f.control==="tags")c=f.choices.map(o=>'<label><input type="checkbox" name="'+id+'" value="'+esc(o.value)+'" '+((Array.isArray(v)&&v.includes(o.value))?"checked":"")+'> '+esc(o.label)+'</label><br>').join("");
+  else c='<input name="'+id+'" type="'+(f.control==="email"?"email":f.control==="phone"?"tel":"text")+'" value="'+esc(v||"")+'">';
+  return '<div class="field">'+(f.control==="checkbox"?"":'<label>'+esc(f.label)+mark+'</label>')+c+(f.description?'<small>'+esc(f.description)+'</small>':"")+(err?'<div class="error">'+esc(err)+'</div>':"")+'</div>';
+ }).join("")+(s.errors[FORM_ERROR]?'<p class="error">'+esc(s.errors[FORM_ERROR])+'</p>':"")+'<button class="btn" type="submit" '+(s.loading?"disabled":"")+'>'+esc(s.form.submitText||"Submit Application")+'</button>';
+}
+store.subscribe(draw);draw(store.getState());store.start();
+el.addEventListener("change",e=>{const x=e.target;if(!x.name)return;if(x.type==="checkbox"&&x.name===x.id)store.setValue(x.name,x.checked);else if(x.type==="checkbox")store.setValue(x.name,[...el.querySelectorAll('input[name="'+CSS.escape(x.name)+'"]:checked')].map(y=>y.value));else store.setValue(x.name,x.value)});
+el.addEventListener("focusout",e=>{if(e.target.name)store.validate(e.target.name)});
+el.addEventListener("submit",e=>store.submit(e));
+</script></body></html>
